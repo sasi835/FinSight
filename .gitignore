@@ -20,3 +20,6 @@ __pycache__/
 
 # Exclude local MATLAB prototype from website-only repo
 FinSight_Table_Aware_RAG_MATLAB/
+
+.vercel
+.env*
