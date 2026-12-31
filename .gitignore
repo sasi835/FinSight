@@ -1,0 +1,19 @@
+# OS / Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+.vscode/
+.idea/
+
+# MATLAB temp files
+*.asv
+*.m~
+*.autosave
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Vercel local metadata
+.vercel/

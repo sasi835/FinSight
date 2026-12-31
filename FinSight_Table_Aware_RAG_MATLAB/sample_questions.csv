@@ -1,0 +1,9 @@
+Company,Question,Metric,Intent,Year1,Year2
+Apex Technologies,What was the revenue in 2025?,Revenue,lookup,2025,
+Apex Technologies,What was the revenue growth from 2023 to 2025?,Revenue,growth,2023,2025
+Northstar Retail,Compare net income in 2022 and 2025,Net Income,compare,2022,2025
+Crescent Energy,What was the difference in total assets between 2023 and 2025?,Total Assets,difference,2023,2025
+Vertex Healthcare,What was operating cash flow in 2024?,Operating Cash Flow,lookup,2024,
+Apex Technologies,How much did research and development increase from 2022 to 2025?,Research and Development,growth,2022,2025
+Northstar Retail,What were total liabilities in 2025?,Total Liabilities,lookup,2025,
+Crescent Energy,Show cash for 2021,Cash,lookup,2021,

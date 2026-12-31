@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinSight — Financial Sales Analytics & RAG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Shared SVG patterns for reference-style hatched/dotted/gradient bars -->
+  <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+    <defs>
+      <linearGradient id="barGradDark" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#3F4863" />
+        <stop offset="100%" stop-color="#191D29" />
+      </linearGradient>
+      <linearGradient id="barGradSoft" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#68728F" />
+        <stop offset="100%" stop-color="#292F42" />
+      </linearGradient>
+      <pattern id="patHatchLav" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(42)">
+        <rect width="6" height="6" fill="transparent" />
+        <line x1="0" y1="0" x2="0" y2="6" stroke="#4D5473" stroke-width="2.2" stroke-opacity="0.72" />
+      </pattern>
+      <pattern id="patHatchPink" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(42)">
+        <rect width="6" height="6" fill="transparent" />
+        <line x1="0" y1="0" x2="0" y2="6" stroke="#6B5477" stroke-width="2.2" stroke-opacity="0.72" />
+      </pattern>
+      <pattern id="patDotsLav" width="6" height="6" patternUnits="userSpaceOnUse">
+        <circle cx="1.6" cy="1.8" r="1.05" fill="#4C526D" fill-opacity="0.72" />
+        <circle cx="4.6" cy="4.8" r="0.9" fill="#6F7694" fill-opacity="0.62" />
+      </pattern>
+    </defs>
+  </svg>
+
+  <!-- ==================== 1. LOADING PAGE ==================== -->
+  <section id="loading-screen" class="screen screen-loading active" aria-label="Loading FinSight">
+    <div class="loading-card">
+      <div class="loading-brand">
+        <div class="brand-mark brand-mark-lg" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="38" height="38">
+            <circle cx="18" cy="18" r="18" fill="#171A24" />
+            <circle cx="18" cy="18" r="7.5" fill="#FFFFFF" />
+            <circle cx="15" cy="15" r="2.2" fill="#171A24" />
+          </svg>
+        </div>
+        <div>
+          <div class="loading-wordmark">FinSight</div>
+          <div class="loading-sub">Financial Sales Intelligence & RAG</div>
+        </div>
+      </div>
+
+      <div class="loading-preview-bars" aria-hidden="true">
+        <div class="lbar-card lbar-lav">
+          <span class="lbar" style="--h:58%;--d:0s"></span>
+          <span class="lbar" style="--h:84%;--d:.12s"></span>
+          <span class="lbar" style="--h:66%;--d:.24s"></span>
+        </div>
+        <div class="lbar-card lbar-sky">
+          <span class="lbar" style="--h:44%;--d:.14s"></span>
+          <span class="lbar" style="--h:76%;--d:.28s"></span>
+          <span class="lbar" style="--h:92%;--d:.4s"></span>
+        </div>
+        <div class="lbar-card lbar-pink">
+          <span class="lbar" style="--h:68%;--d:.08s"></span>
+          <span class="lbar" style="--h:50%;--d:.22s"></span>
+          <span class="lbar" style="--h:86%;--d:.36s"></span>
+        </div>
+      </div>
+
+      <div class="loading-progress-meta">
+        <span id="loading-status">Loading financial sample CSV…</span>
+        <span id="loading-pct" class="mono">0%</span>
+      </div>
+      <div class="loading-track">
+        <div id="loading-fill" class="loading-fill"></div>
+      </div>
+      <div class="loading-foot">
+        <span id="loading-detail" class="mono">700 transactions • 2013–2014</span>
+        <button id="skip-loading-btn" class="text-link-btn" type="button">Skip →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. LANDING PAGE ==================== -->
+  <section id="landing-page" class="screen screen-landing" aria-label="FinSight Landing Page">
+    <div class="landing-shell">
+      <header class="landing-nav">
+        <button class="brand-lockup" type="button" id="landing-home-btn">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="32" height="32">
+              <circle cx="18" cy="18" r="18" fill="#171A24" />
+              <circle cx="18" cy="18" r="7.5" fill="#FFFFFF" />
+              <circle cx="15" cy="15" r="2.2" fill="#171A24" />
+            </svg>
+          </span>
+          <span class="brand-name">FinSight</span>
+        </button>
+        <nav class="landing-links" aria-label="Landing navigation">
+          <a href="#features">Highlights</a>
+          <a href="#slices">Breakdown</a>
+          <a href="#dataset-note">Dataset</a>
+        </nav>
+        <button class="pill-btn pill-btn-dark" id="nav-launch-btn" type="button">Open Dashboard</button>
+      </header>
+
+      <main class="landing-hero">
+        <div class="hero-copy">
+          <div class="hero-pill">
+            <span class="dot-live"></span>
+            Live Dataset Loaded • 700 Rows (2013–2014)
+          </div>
+          <h1>Instant insights across sales, profit & margins.</h1>
+          <p>
+            Explore your uploaded Financial Sample dataset with interactive pastel bento cards, a clickable segment × country matrix, deterministic Q&A calculations, and row-level profit audits.
+          </p>
+          <div class="hero-cta-row">
+            <button class="pill-btn pill-btn-dark pill-btn-lg" id="hero-launch-btn" type="button">
+              Launch Dashboard
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
+            </button>
+            <button class="pill-btn pill-btn-ghost pill-btn-lg" id="hero-sample-btn" type="button">
+              Ask a Question
+            </button>
+          </div>
+          <div class="hero-metrics">
+            <div><strong class="mono" id="hm-rows">700</strong><span>Transactions</span></div>
+            <div><strong class="mono" id="hm-cos">5</strong><span>Countries</span></div>
+            <div><strong class="mono" id="hm-segs">5</strong><span>Segments</span></div>
+            <div><strong class="mono" id="hm-prods">6</strong><span>Products</span></div>
+          </div>
+        </div>
+
+        <!-- Tilted live preview card matching reference shot -->
+        <div class="hero-stage" id="hero-preview-card" role="button" tabindex="0" aria-label="Open live dashboard">
+          <div class="preview-frame">
+            <div class="preview-sidebar" aria-hidden="true">
+              <div class="ps-logo"></div>
+              <div class="ps-dot active"></div>
+              <div class="ps-dot"></div>
+              <div class="ps-dot"></div>
+              <div class="ps-dot"></div>
+            </div>
+            <div class="preview-main">
+              <div class="preview-head">
+                <div>
+                  <div class="preview-title">Good morning, FinSight</div>
+                  <div class="preview-sub" id="preview-sub">700 records • Sep 2013–Dec 2014</div>
+                </div>
+                <div class="preview-search">Search…</div>
+              </div>
+              <div class="preview-cards" id="landing-preview-cards"></div>
+              <div class="preview-matrix" id="landing-preview-matrix"></div>
+            </div>
+          </div>
+          <div class="hero-stage-badge">Click preview to explore live app →</div>
+        </div>
+      </main>
+
+      <section id="features" class="landing-section">
+        <div class="section-eyebrow">What's included</div>
+        <div class="feature-grid">
+          <article class="feature-card feat-lav">
+            <div class="feat-icon">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19h16M7 15v-4M12 15V7M17 15v-2"/></svg>
+            </div>
+            <h3>Cleaned currency & negatives</h3>
+            <p>All 700 rows normalized accurately from Indian-comma currency strings, accounting negatives like <span class="mono">$(4,533.75)</span>, and zero-discount dashes.</p>
+          </article>
+          <article class="feature-card feat-sky">
+            <div class="feat-icon">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg>
+            </div>
+            <h3>Clickable matrix slicing</h3>
+            <p>Switch seamlessly between <strong>Segment × Country</strong>, <strong>Product × Country</strong>, <strong>Segment × Discount Band</strong>, and <strong>Product × Segment</strong>.</p>
+          </article>
+          <article class="feature-card feat-mint">
+            <div class="feat-icon">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+            </div>
+            <h3>Loss & margin audit</h3>
+            <p>Surface all 58 negative-profit Enterprise transactions instantly and verify <span class="mono">Sales - COGS = Profit</span> row by row with deterministic math.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="slices" class="landing-section">
+        <div class="section-eyebrow">Dataset dimensions</div>
+        <h2 class="section-h2">Five-way financial breakdown</h2>
+        <div class="pipeline-strip">
+          <div class="pipe-step"><span>01</span><strong>Segments</strong><small>Gov, Enterprise, SB, Mid, Channel</small></div>
+          <div class="pipe-step"><span>02</span><strong>Countries</strong><small>USA, Canada, France, Germany, Mexico</small></div>
+          <div class="pipe-step"><span>03</span><strong>Products</strong><small>Paseo, VTT, Velo, Amarilla, Montana, Carretera</small></div>
+          <div class="pipe-step"><span>04</span><strong>Discount Bands</strong><small>None, Low, Medium, High</small></div>
+          <div class="pipe-step"><span>05</span><strong>Timeline</strong><small>16 months (Sep 2013–Dec 2014)</small></div>
+        </div>
+      </section>
+
+      <footer id="dataset-note" class="landing-footer">
+        <div>
+          <strong>FinSight Web</strong> — Powered by your uploaded <strong>700-row Financial Sample CSV</strong> (cleaned copy saved at <span class="mono">web/financial_sample.csv</span>). Upload any updated CSV in Dataset Manager anytime.
+        </div>
+        <button class="text-link-btn" id="footer-launch-btn" type="button">Enter app →</button>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ==================== 3. MAIN INTERACTIVE APP ==================== -->
+  <section id="app-shell" class="screen screen-app" aria-label="FinSight Application">
+    <div class="app-frame">
+      <!-- Slim vertical icon sidebar -->
+      <aside class="sidebar" aria-label="Primary navigation">
+        <button class="sidebar-logo" id="sidebar-home-btn" type="button" title="Back to Landing Page" aria-label="Back to Landing Page">
+          <svg viewBox="0 0 36 36" width="38" height="38">
+            <circle cx="18" cy="18" r="18" fill="#171A24" />
+            <circle cx="18" cy="18" r="7.5" fill="#FFFFFF" />
+            <circle cx="15" cy="15" r="2.2" fill="#171A24" />
+          </svg>
+        </button>
+
+        <nav class="sidebar-nav">
+          <button class="nav-icon-btn active" data-view="overview" type="button" title="Overview" aria-label="Overview">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V19a1 1 0 001 1h4v-5h4v5h4a1 1 0 001-1V9.5"/></svg>
+          </button>
+          <button class="nav-icon-btn" data-view="ask" type="button" title="Ask Financial Data" aria-label="Ask Financial Data">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/><path d="M8 9h8M8 13h5"/></svg>
+          </button>
+          <button class="nav-icon-btn" data-view="evidence" type="button" title="Transaction Explorer" aria-label="Transaction Explorer">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg>
+          </button>
+          <button class="nav-icon-btn" data-view="dataset" type="button" title="Dataset Manager" aria-label="Dataset Manager">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></svg>
+          </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <button class="nav-icon-btn" id="replay-loading-btn" type="button" title="Replay Loading Screen" aria-label="Replay Loading Screen">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 103-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Workspace -->
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <h1 class="page-greeting" id="page-greeting">Good morning, FinSight</h1>
+            <p class="page-sub" id="page-sub">700 transactions across 5 countries & 6 products</p>
+          </div>
+          <div class="topbar-right">
+            <label class="global-search" aria-label="Global search">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              <input id="global-search-input" type="search" placeholder="Search segment, country, product…" />
+            </label>
+            <span class="origin-pill imported" id="origin-pill">700 Rows</span>
+          </div>
+        </header>
+
+        <!-- ===== VIEW: OVERVIEW ===== -->
+        <div id="view-overview" class="view active">
+          <!-- 3 Textured Pastel KPI Cards -->
+          <section class="kpi-bento" id="overview-kpi-bento"></section>
+
+          <!-- Signature Pastel Matrix -->
+          <section class="surface-card matrix-card">
+            <div class="card-head">
+              <div>
+                <h2 id="matrix-title">Segment × Country matrix</h2>
+                <p class="card-sub">Click any colored cell to inspect margin, loss rows, and jump into filtered records</p>
+              </div>
+              <div class="card-controls wrap">
+                <select id="matrix-layout-select" class="pill-select" aria-label="Matrix dimensions">
+                  <option value="Segment|Country">Segment × Country</option>
+                  <option value="Product|Country">Product × Country</option>
+                  <option value="Segment|DiscountBand">Segment × Discount Band</option>
+                  <option value="Product|Segment">Product × Segment</option>
+                </select>
+                <select id="matrix-metric-select" class="pill-select" aria-label="Matrix metric">
+                  <option value="Sales">Sales</option>
+                  <option value="Profit">Profit</option>
+                  <option value="COGS">COGS</option>
+                  <option value="UnitsSold">Units Sold</option>
+                  <option value="Discounts">Discounts</option>
+                  <option value="GrossSales">Gross Sales</option>
+                </select>
+                <button class="pill-btn pill-btn-dark pill-btn-sm" id="matrix-ask-btn" type="button">Ask metric →</button>
+              </div>
+            </div>
+            <div class="matrix-scroll" id="overview-matrix"></div>
+          </section>
+
+          <!-- Interactive Trend & Breakdown Explorer -->
+          <section class="surface-card trend-card">
+            <div class="card-head">
+              <div>
+                <h2>Trend & breakdown explorer</h2>
+                <p class="card-sub" id="ov-insight-line">Hover points or bars for exact figures</p>
+              </div>
+              <div class="card-controls wrap">
+                <select id="ov-metric-select" class="pill-select" aria-label="Metric">
+                  <option value="Sales">Sales</option>
+                  <option value="Profit">Profit</option>
+                  <option value="COGS">COGS</option>
+                  <option value="UnitsSold">Units Sold</option>
+                  <option value="Discounts">Discounts</option>
+                  <option value="GrossSales">Gross Sales</option>
+                </select>
+                <select id="ov-mode-select" class="pill-select" aria-label="View mode">
+                  <option value="timeline">Monthly Timeline</option>
+                  <option value="Country">By Country</option>
+                  <option value="Segment">By Segment</option>
+                  <option value="Product">By Product</option>
+                  <option value="DiscountBand">By Discount Band</option>
+                </select>
+                <select id="ov-country-filter" class="pill-select" aria-label="Country filter"></select>
+                <select id="ov-segment-filter" class="pill-select" aria-label="Segment filter"></select>
+                <label class="toggle-pill"><input id="ov-labels-toggle" type="checkbox" checked /><span>Labels</span></label>
+              </div>
+            </div>
+            <div class="chart-stage" id="overview-chart-stage"></div>
+          </section>
+        </div>
+
+        <!-- ===== VIEW: ASK FINANCIAL DATA ===== -->
+        <div id="view-ask" class="view">
+          <section class="surface-card ask-composer">
+            <div class="composer-row">
+              <input id="ask-input" class="composer-input" type="text" placeholder="Ask e.g. Compare profit across segments  |  Which product generated the highest profit?  |  Which segment had negative profit?" />
+              <select id="ask-year-select" class="pill-select" aria-label="Year scope">
+                <option value="All">All years</option>
+                <option value="2014">2014</option>
+                <option value="2013">2013</option>
+              </select>
+              <button id="ask-submit-btn" class="pill-btn pill-btn-dark" type="button">Analyze</button>
+              <button id="ask-clear-btn" class="pill-btn pill-btn-ghost" type="button">Clear</button>
+            </div>
+            <div class="parse-strip">
+              <span class="strip-label">LIVE PARSE</span>
+              <span class="parse-pill" id="pill-metric">Metric: —</span>
+              <span class="parse-pill" id="pill-filter">Scope: All rows</span>
+              <span class="parse-pill" id="pill-group">Group: Auto</span>
+              <span class="parse-pill" id="pill-intent">Intent: —</span>
+            </div>
+            <div class="sample-chips-row">
+              <span class="strip-label">SAMPLES</span>
+              <div class="sample-chips" id="sample-chips"></div>
+            </div>
+          </section>
+
+          <div class="ask-split">
+            <section class="surface-card answer-card pastel-lav-soft">
+              <div class="answer-head">
+                <span class="status-pill" id="ask-status-badge">READY</span>
+                <span class="mono muted-sm" id="ask-meta">Enter a question or tap a sample chip</span>
+              </div>
+              <div class="answer-body" id="ask-answer-text">
+                Ask any question about sales, profit, COGS, units sold, discounts, margins, or negative-profit rows. Every calculation runs deterministically across the 700 loaded transactions.
+              </div>
+              <div class="followup-row" id="ask-followups" hidden></div>
+              <div class="subtab-bar">
+                <button class="subtab-btn active" data-ask-left="trace" type="button">Trace & Summary</button>
+                <button class="subtab-btn" data-ask-left="chart" type="button">Chart</button>
+              </div>
+              <div id="ask-left-trace" class="subtab-panel active">
+                <div class="trace-box">
+                  <div class="box-label">CALCULATION TRACE</div>
+                  <pre id="ask-calc-trace" class="mono">No calculation performed yet.</pre>
+                </div>
+                <div class="trace-box">
+                  <div class="box-label">SOURCE CITATIONS (ROW IDs)</div>
+                  <pre id="ask-cite-trace" class="mono">No citations checked yet.</pre>
+                </div>
+              </div>
+              <div id="ask-left-chart" class="subtab-panel">
+                <div class="chart-stage chart-stage-sm" id="ask-chart-stage"></div>
+              </div>
+            </section>
+
+            <section class="surface-card">
+              <div class="card-head compact">
+                <div class="subtab-bar inline">
+                  <button class="subtab-btn active" data-ask-right="rows" type="button">Matching Rows</button>
+                  <button class="subtab-btn" data-ask-right="history" type="button" id="history-tab-label">History (0)</button>
+                </div>
+                <div class="card-controls">
+                  <button id="ask-copy-btn" class="pill-btn pill-btn-ghost pill-btn-sm" type="button" disabled>Copy</button>
+                  <button id="ask-copy-cite-btn" class="pill-btn pill-btn-ghost pill-btn-sm" type="button" disabled>Citations</button>
+                  <button id="ask-print-btn" class="pill-btn pill-btn-ghost pill-btn-sm" type="button">Print</button>
+                  <button id="ask-export-btn" class="pill-btn pill-btn-soft pill-btn-sm" type="button" disabled>Export CSV</button>
+                </div>
+              </div>
+              <div id="ask-right-rows" class="subtab-panel active">
+                <div class="table-scroll">
+                  <table class="data-table" id="ask-results-table"><thead></thead><tbody></tbody></table>
+                </div>
+                <div class="detail-bar mono" id="ask-row-detail">Click a matching row to inspect its exact profit equation.</div>
+              </div>
+              <div id="ask-right-history" class="subtab-panel">
+                <div id="ask-history-list" class="history-list"></div>
+                <button id="ask-clear-history-btn" class="pill-btn pill-btn-ghost pill-btn-sm" type="button">Clear history</button>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- ===== VIEW: TRANSACTION EXPLORER ===== -->
+        <div id="view-evidence" class="view">
+          <section class="surface-card filter-card">
+            <div class="filter-row">
+              <select id="ev-segment-filter" class="pill-select" aria-label="Segment"></select>
+              <select id="ev-country-filter" class="pill-select" aria-label="Country"></select>
+              <select id="ev-product-filter" class="pill-select" aria-label="Product"></select>
+              <select id="ev-band-filter" class="pill-select" aria-label="Discount Band"></select>
+              <select id="ev-year-filter" class="pill-select" aria-label="Year"></select>
+              <input id="ev-search-input" class="composer-input compact" type="search" placeholder="Search…" />
+              <label class="toggle-pill"><input id="ev-loss-only" type="checkbox" /><span>Losses only</span></label>
+              <button id="ev-reset-btn" class="pill-btn pill-btn-ghost pill-btn-sm" type="button">Reset</button>
+              <button id="ev-export-btn" class="pill-btn pill-btn-dark pill-btn-sm" type="button">Export CSV</button>
+            </div>
+            <div class="summary-strip mono" id="ev-summary-strip"></div>
+          </section>
+
+          <div class="ev-split">
+            <section class="surface-card">
+              <div class="card-head compact">
+                <h2>Transactions</h2>
+                <div class="card-controls">
+                  <span class="muted-sm" id="ev-page-info"></span>
+                  <button id="ev-prev-btn" class="pill-btn pill-btn-ghost pill-btn-sm" type="button">‹</button>
+                  <button id="ev-next-btn" class="pill-btn pill-btn-ghost pill-btn-sm" type="button">›</button>
+                </div>
+              </div>
+              <div class="table-scroll table-tall">
+                <table class="data-table" id="ev-table"><thead></thead><tbody></tbody></table>
+              </div>
+            </section>
+
+            <section class="surface-card inspector-card">
+              <div class="card-head compact">
+                <h2>Row audit inspector</h2>
+                <span class="status-pill" id="insp-badge">SELECT ROW</span>
+              </div>
+              <div id="insp-meta" class="insp-meta">
+                Select any transaction row to verify <span class="mono">Gross Sales − Discounts = Sales</span> and <span class="mono">Sales − COGS = Profit</span>.
+              </div>
+              <div class="insp-block">
+                <div class="box-label">EQUATION TRACE</div>
+                <pre id="insp-eq" class="mono trace-pre">Select a row to compute audit trace.</pre>
+              </div>
+              <div class="insp-block">
+                <div class="box-label">SAME PRODUCT × COUNTRY SALES</div>
+                <div class="mini-matrix-scroll" id="insp-coord-grid"></div>
+              </div>
+              <div class="insp-actions">
+                <button id="insp-ask-btn" class="pill-btn pill-btn-dark pill-btn-sm" type="button" disabled>Ask product →</button>
+                <button id="insp-filter-loss-btn" class="pill-btn pill-btn-soft pill-btn-sm" type="button">Show 58 losses</button>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- ===== VIEW: DATASET MANAGER ===== -->
+        <div id="view-dataset" class="view">
+          <div class="data-top-grid">
+            <section class="surface-card pastel-sky-soft">
+              <div class="box-label">ACTIVE DATASET</div>
+              <h2 id="ds-name" class="mono">financial_sample.csv</h2>
+              <p id="ds-stats" class="card-sub mono"></p>
+              <div class="ds-badge-row">
+                <span class="status-pill pass" id="ds-origin-badge">CLEANED USER CSV</span>
+              </div>
+            </section>
+
+            <section class="surface-card">
+              <div class="box-label">IMPORT & EXPORT</div>
+              <div class="drop-zone" id="csv-drop-zone">
+                <input id="csv-file-input" type="file" accept=".csv" hidden />
+                <div><strong>Drop a Financial Sample CSV here</strong> or click to browse</div>
+                <small>Auto-cleans currency symbols ($), Indian/US commas, dashes ($-), and accounting negatives ($(...))</small>
+              </div>
+              <div class="ds-btn-row">
+                <button id="ds-export-btn" class="pill-btn pill-btn-dark pill-btn-sm" type="button">Export clean CSV</button>
+                <button id="ds-template-btn" class="pill-btn pill-btn-soft pill-btn-sm" type="button">Template CSV</button>
+                <button id="ds-reset-btn" class="pill-btn pill-btn-ghost pill-btn-sm" type="button">Reset dataset</button>
+              </div>
+            </section>
+          </div>
+
+          <div class="data-mid-grid">
+            <section class="surface-card">
+              <div class="card-head compact">
+                <h2>Coverage</h2>
+                <select id="ds-cov-mode" class="pill-select" aria-label="Coverage mode">
+                  <option value="Country">By Country</option>
+                  <option value="Segment">By Segment</option>
+                  <option value="Product">By Product</option>
+                  <option value="DiscountBand">By Discount Band</option>
+                  <option value="Year">By Year</option>
+                </select>
+              </div>
+              <div class="chart-stage chart-stage-sm" id="ds-cov-chart"></div>
+            </section>
+
+            <section class="surface-card">
+              <div class="card-head compact">
+                <h2>Schema health</h2>
+                <span class="muted-sm">All columns verified</span>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table" id="ds-health-table">
+                  <thead><tr><th>Column</th><th>Status</th><th>Valid</th><th>Unique</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          <section class="surface-card">
+            <div class="card-head compact">
+              <h2>Records preview (first 100 matching)</h2>
+              <div class="card-controls">
+                <input id="ds-search-input" class="composer-input compact" type="search" placeholder="Search preview…" />
+                <span class="mono muted-sm" id="ds-preview-count"></span>
+              </div>
+            </div>
+            <div class="table-scroll table-med">
+              <table class="data-table" id="ds-preview-table"><thead></thead><tbody></tbody></table>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <!-- Right Insight Rail -->
+      <aside class="right-rail" aria-label="Product insights and quick prompts">
+        <section class="rail-section">
+          <div class="rail-head">
+            <h3>Product Insights</h3>
+            <span class="muted-sm">Sales share</span>
+          </div>
+          <div id="rail-insights" class="insight-list"></div>
+        </section>
+
+        <section class="rail-section">
+          <div class="rail-head">
+            <h3>Quick Prompts</h3>
+            <span class="muted-sm" id="rail-prompt-count">8</span>
+          </div>
+          <div id="rail-prompts" class="prompt-list"></div>
+        </section>
+
+        <section class="rail-section rail-selected-card">
+          <div class="box-label">SELECTED SLICE</div>
+          <div id="rail-cell-content" class="rail-cell-body">
+            Click any colored tile in the matrix or any row in Transactions to inspect exact Sales, Profit, Margin, and Loss count.
+          </div>
+        </section>
+      </aside>
+    </div>
+  </section>
+
+  <div id="chart-tooltip" class="chart-tooltip" role="tooltip" aria-hidden="true"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
